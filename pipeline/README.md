@@ -3,6 +3,8 @@
 Cada execução: cria 1 vídeo NOVO, salva em `videos/`, faz push e posta via Windsor.
 
 ## Regras de conteúdo
+- **NARRAÇÃO SEMPRE (pedido do João, 30/11/2026):** todo vídeo sai narrado (voz Roberta do vidIQ). Fluxo: 1) vidiq_voiceover_generate com scriptLines (uma fala por cena) → pegar startSeconds de cada fala; 2) montar a timeline do script com esses tempos (V = [...], como em exemplos/pipa.py) e deixar a música sintetizada ~-21 dBFS; 3) render + push; 4) vidiq_compose com a cena = URL raw do GitHub (keepNativeAudio true, mantém música/efeitos), voiceover = mcpJobId da narração, captions style none; 5) postar o videoUrl do compose (assets.vidiq.com) com a capa raw do GitHub. As frases na tela devem bater com a narração (mesma pessoa/tempo verbal).
+- Conferir nas prévias objetos presos a outros (rabiola saindo da ponta da pipa, linha na mão etc.).
 - **SEM VENDA (pedido do João, 30/11/2026):** por enquanto os vídeos são SÓ historinhas. Nada de produto, preço (OVER7 Motion R$27), "link na bio" ou cartão de oferta no vídeo nem na legenda. O fechamento é a moral da história + "Segue pra mais" + logo.
 - Historinhas com bonequinhos (estilo dos `exemplos/`), 9:16 1080x1920, 30fps, ~25–35s.
 - CENÁRIO E ROTEIRO NOVOS a cada vídeo. Nunca repetir cenários já usados (ver `usados.md`).
