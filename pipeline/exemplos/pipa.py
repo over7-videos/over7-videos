@@ -3,7 +3,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps
 
 # Historinha: pipa na praia ao pôr do sol — "A pipa sobe CONTRA o vento."
 W, H, FPS = 1080, 1920, 30
-DUR = 31.0
+DUR = 31.6
 N = int(DUR * FPS)
 GF = "/usr/share/fonts/truetype/google-fonts/ofl/"
 OUT = "/home/claude/pipa"
@@ -19,20 +19,22 @@ MAGENTA = (240, 70, 150)
 ORANGE = (255, 140, 60)
 SAND = (246, 206, 150)
 
-# ---------- timeline ----------
-S2 = 3.2      # run with the wind / falls
-TRY = [3.5, 4.9, 6.3]
-CAIU = 7.15
-S3 = 8.2      # friend mocks
-S4 = 11.6     # turn into the wind
-S5 = 15.0     # run into the wind
-LIFT = 15.7   # kite starts rising
-BURST = 16.6  # kite pops high
-S6 = 20.2     # phrase
-S7 = 24.6     # CTA
-S8 = 27.8     # segue / logo
-
-IMP = [(0.0, .5), (TRY[0] + 1.1, .35), (TRY[1] + 1.1, .4), (TRY[2] + 1.1, .45), (CAIU, .6), (S4 + 0.9, .5), (BURST, 1.0), (S6, .6), (S6 + 1.45, .6), (S7, .6), (S8, .7)]
+# ---------- timeline (synced to vidIQ voiceover lines, voz Roberta) ----------
+V = [0.0, 1.802, 3.291, 9.404, 10.893, 13.009, 16.64, 18.207, 22.805, 26.514, 28.709]
+S2 = V[2]     # run with the wind / falls
+TRY = [3.6, 5.4, 7.2]
+CAIU = V[3]
+S3 = V[4]     # friend mocks
+S4 = V[5]     # turn into the wind
+TURN = S4 + 1.5
+S5 = V[6]     # run into the wind
+LIFT = S5 + 0.7
+BURST = V[7]  # kite pops high
+S6 = V[8]     # phrase
+S6B = S6 + 2.2
+S7 = V[9]     # closing card (no selling)
+S8 = V[10]    # segue / logo
+IMP = [(0.0, .5), (TRY[0] + 1.1, .35), (TRY[1] + 1.1, .4), (TRY[2] + 1.1, .45), (CAIU, .6), (TURN, .5), (BURST, 1.0), (S6, .6), (S6B, .6), (S7, .6), (S8, .7)]
 FLASH = [(S4, .35), (BURST, .8), (S6, .45), (S8, .5)]
 
 _fc = {}
@@ -383,7 +385,8 @@ def draw_kite(L, x, y, t, s=1.0, rot=0.0, tail_dir=(1.0, 0.6), a=1.0, glowing=Fa
     """x,y = kite centre. tail streams toward tail_dir (downwind)."""
     d = ImageDraw.Draw(L, "RGBA")
     kh = KITE.height * s
-    bx, by = x - math.sin(math.radians(rot)) * kh * 0.45, y + math.cos(math.radians(rot)) * kh * 0.45
+    dd = (KITE.height - 30) * s * 0.5 - 4 * s
+    bx, by = x + math.sin(math.radians(rot)) * dd, y + math.cos(math.radians(rot)) * dd
     pts = []
     for k in range(14):
         q = k / 13
@@ -536,7 +539,7 @@ def scene_beach(t, fi, Lt):
     elif t < S5:
         # turn into the wind: zoom on hero
         lt = t - S4
-        turn = lt > 0.9
+        turn = t > TURN
         hx_ = 520
         if not turn:
             place(L, HERO, hx_, gy, expr="sad", armL=(-10, 10), armR=(-40, 30), lean=4, flip=True, windhair=0.6, t=t)
@@ -561,7 +564,7 @@ def scene_beach(t, fi, Lt):
         # in screen coordinates kite ends at ~640 regardless of tilt
         ky = lerp(gy - 40, 640, q) + 20 * math.sin(t * 2.3) * q
         rot = lerp(-80, 18 + 6 * math.sin(t * 3), q)
-        line_to(L, hand, (kx + 10, ky + 40), sag=lerp(10, 90, q))
+        line_to(L, hand, (kx, ky), sag=lerp(10, 90, q))
         draw_kite(L, kx, ky, t, lerp(0.8, 1.15, q), rot=rot, tail_dir=(-0.2 + 0.6 * q, 0.9), glowing=t > BURST)
         # friend reacts
         fx = 920
@@ -599,9 +602,9 @@ def scene_beach(t, fi, Lt):
     if S3 + 1.3 <= t < S4 - 0.05:
         lt = t - (S3 + 1.3)
         put(Lt, BUB, 600, 560, eback(prog(lt, 0, .35)), eo(prog(lt, 0, .15)), rot=2 * math.sin(t * 3))
-    if S4 + 0.9 <= t < S5:
-        lt = t - (S4 + 0.9)
-        a1 = T("ENTÃO EU VIREI", 96, WHITE, "Black", 10)
+    if TURN <= t < S5:
+        lt = t - TURN
+        a1 = T("ENTÃO ELA VIROU", 96, WHITE, "Black", 10)
         a2 = T("DE FRENTE", 140, LEMON, "Black", 12)
         a3 = T("PRO VENTO.", 140, LEMON, "Black", 12)
         put(Lt, a1, W / 2, 400, 1.2 - .2 * eo(prog(lt, 0, .2)), eo(prog(lt, 0, .12)))
@@ -617,7 +620,7 @@ def scene_beach(t, fi, Lt):
     # zoom: S4 push-in on hero
     z = 1.0; cxz, cyz = W / 2, H / 2
     if S4 <= t < S5:
-        z = 1.0 + 0.22 * eio(prog(t, S4 + 0.8, 1.2))
+        z = 1.0 + 0.22 * eio(prog(t, TURN - 0.1, 1.2))
         cxz, cyz = 560, 1050
     if z != 1.0:
         bg = bg.transform((W, H), Image.AFFINE, (1 / z, 0, cxz - W / 2 / z, 0, 1 / z, cyz - H / 2 / z), Image.BICUBIC)
@@ -640,7 +643,7 @@ def scene_phrase(t, fi, Lt):
     put(Lt, a1, W / 2, 400, 1.25 - .25 * eo(prog(lt, .05, .2)), eo(prog(lt, .05, .12)))
     put(Lt, glow(a2, MAGENTA, 22), W / 2, 530, 1, .7 * eo(prog(lt, .4, .2)))
     put(Lt, a2, W / 2, 530, 1.25 - .25 * eo(prog(lt, .4, .2)), eo(prog(lt, .4, .12)))
-    put(Lt, a3, W / 2, 1390, 1.25 - .25 * eo(prog(lt, 1.45, .2)), eo(prog(lt, 1.45, .12)))
+    put(Lt, a3, W / 2, 1390, 1.25 - .25 * eo(prog(lt, S6B - S6, .2)), eo(prog(lt, S6B - S6, .12)))
     return bg
 
 def scene_cta(t, fi, Lt):
@@ -652,16 +655,11 @@ def scene_cta(t, fi, Lt):
     cc = Image.new("RGBA", card.size, (0, 0, 0, 0)); cc.alpha_composite(card)
     k = KITE.resize((int(KITE.width * 0.95), int(KITE.height * 0.95)), Image.LANCZOS).rotate(12, expand=True, resample=Image.BICUBIC)
     cc.alpha_composite(k, (330 - k.width // 2, 160 - k.height // 2 + 10))
-    l1 = T("VIRA DE FRENTE.", 66, INK, "Black", 0); l2 = T("COMEÇA HOJE.", 76, MAGENTA, "Black", 0)
+    l1 = T("E O SEU VENTO?", 66, INK, "Black", 0); l2 = T("VIRA DE FRENTE.", 64, MAGENTA, "Black", 0)
     cc.alpha_composite(l1, (330 - l1.width // 2, 340)); cc.alpha_composite(l2, (330 - l2.width // 2, 430))
     c3 = rot3d(cc, ay, 5)
     put(Lt, glow(card, LEMON, 40), W / 2, 760, 1.02, .5 * eo(prog(lt, .2, .4)))
     put(Lt, c3, W / 2, 760, 0.95 + 0.05 * eback(prog(lt, 0, .5)), eo(prog(lt, 0, .2)))
-    p1 = pill("OVER7 MOTION • R$27", TURQ, WHITE, 54)
-    put(Lt, p1, W / 2, 1170, eback(prog(lt, .6, .35)), eo(prog(lt, .6, .2)))
-    p = pill("LINK NA BIO", MAGENTA, WHITE, 64)
-    bounce = abs(math.sin(lt * 4)) * 12
-    put(Lt, p, W / 2, 1320 - bounce, eback(prog(lt, 1.0, .35)), eo(prog(lt, 1.0, .2)))
     return bg
 
 def scene_end(t, fi, Lt):
@@ -678,11 +676,13 @@ def scene_end(t, fi, Lt):
         put(Lt, h, W / 2, 1180, 1, eo(prog(l2, .3, .3)))
     return bg
 
-CAPS = [(0.9, S2 - 0.05, "ela também achava."),
-        (S3 + 0.05, S3 + 1.25, "Todo mundo tinha opinião:"),
-        (S4 + 0.05, S4 + 0.85, "Mas aí eu entendi..."),
-        (S5 + 0.1, BURST - 0.05, "Corri CONTRA ele."),
-        (BURST + 1.2, S6 - 0.05, "Quanto mais forte, mais alto.", 1100),
+CAPS = [(V[1] + 0.05, V[2] - 0.05, "Ela também achava."),
+        (V[2] + 0.05, TRY[1] - 0.05, "Correu a favor do vento..."),
+        (TRY[1], CAIU - 0.05, "...e a pipa caiu."),
+        (S3 + 0.05, S3 + 1.3, "E todo mundo tinha opinião."),
+        (S4 + 0.05, TURN - 0.05, "Até que ela entendeu..."),
+        (S5 + 0.1, BURST - 0.05, "Correu CONTRA ele..."),
+        (BURST + 1.4, S6 - 0.05, "Quanto mais forte o vento, mais alto.", 1100),
         ]
 def captions(L, t):
     for c in CAPS:
@@ -800,15 +800,15 @@ def audio(path):
         add(chime(880, 0.7, 0.025), tr + 0.05)
     add(chime(330, 1.6, 0.05), CAIU)
     add(chime(988, 0.5, 0.02), S3 + 1.3); add(chime(1318, 0.5, 0.02), S3 + 1.42)
-    add(whoosh(1.0, 0.3), S4 - 0.9); add(chime(660, 1.2, 0.04), S4 + 0.9)
+    add(whoosh(1.0, 0.3), TURN - 0.9); add(chime(660, 1.2, 0.04), TURN)
     add(whoosh(1.4, 0.45), BURST - 1.3)
     add(chime(1046, 2.0, 0.07), BURST); add(chime(1318, 2.0, 0.05), BURST + 0.08); add(chime(1568, 2.0, 0.04), BURST + 0.16)
     for k in range(6): add(chime(2093 + 180 * k, 0.6, 0.015), BURST + 0.3 + k * 0.11)
-    add(whoosh(0.5, 0.25), S6 - 0.4); add(chime(784, 1.5, 0.05), S6); add(chime(988, 1.2, 0.04), S6 + 1.45)
+    add(whoosh(0.5, 0.25), S6 - 0.4); add(chime(784, 1.5, 0.05), S6); add(chime(988, 1.2, 0.04), S6B)
     add(chime(880, 1.2, 0.04), S7); add(chime(1046, 2.2, 0.06), S8 + 1.3)
     fi_ = int(1.2 * SR); A[:fi_] *= np.linspace(0, 1, fi_)
     fo = int(2.2 * SR); A[-fo:] *= np.linspace(1, 0, fo)
-    pk = np.max(np.abs(A)); A = A / pk * (10 ** (-18 / 20))
+    pk = np.max(np.abs(A)); A = A / pk * (10 ** (-21 / 20))  # under narration
     st = np.stack([A, np.roll(A, 260)], 1)
     with wave.open(path, "wb") as wv:
         wv.setnchannels(2); wv.setsampwidth(2); wv.setframerate(SR); wv.writeframes((st * 32767).astype(np.int16).tobytes())
