@@ -3,6 +3,7 @@
 Cada execução: cria 1 vídeo NOVO, salva em `videos/`, faz push e posta via Windsor.
 
 ## Regras de conteúdo
+- **SEM VENDA (pedido do João, 30/11/2026):** por enquanto os vídeos são SÓ historinhas. Nada de produto, preço (OVER7 Motion R$27), "link na bio" ou cartão de oferta no vídeo nem na legenda. O fechamento é a moral da história + "Segue pra mais" + logo.
 - Historinhas com bonequinhos (estilo dos `exemplos/`), 9:16 1080x1920, 30fps, ~25–35s.
 - CENÁRIO E ROTEIRO NOVOS a cada vídeo. Nunca repetir cenários já usados (ver `usados.md`).
   Proibido: computador, cavando, escada/elevador, janela na chuva, skate, boxe, voyage/VHS.
