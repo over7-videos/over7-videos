@@ -3,8 +3,10 @@
 Formato: a última série da lista é a "em andamento". Status: `aguardando parte 2` ou `concluída`.
 
 ## Série 1 — "A Banquinha da Estação"
-- **Status:** aguardando parte 2
+- **Status:** concluída
 - **Parte 1:** 2026-12-02 18h — videos/OVER7_2026-12-02_18h_banquinha_estacao_p1.mp4 (script pipeline/exemplos/estacao.py — reaproveitar personagens/cenário dele na parte 2)
+- **Parte 2:** 2026-12-05 18h — videos/OVER7_2026-12-05_18h_banquinha_estacao_p2.mp4 (script pipeline/exemplos/estacao_p2.py) — media 18166895464545540
+- **Resolução:** Lara passou na entrevista e virou gerente de uma rede de lojas de sapatos; trouxe 100 pares pra consertar; Seu Tonho chamou 3 colegas da fábrica (camisas teal, mostarda, lilás + aventais); 1 mês depois a banquinha virou "OFICINA DO TONHO" com fila; Lara pagou o conserto "quando deu certo". Moral: "Trabalho bem feito sempre volta. Às vezes… de carro preto."
 - **Personagens:**
   - **Seu Tonho** (58 anos, ex-funcionário da fábrica de calçados): camisa azul-cobalto (52,104,214), avental de couro marrom (150,98,62), calça cinza-chumbo (84,84,100), boina/boné cinza-escuro (72,72,84), bigode branco, cabelo grisalho nas laterais, pele clara (240,196,160), sapatos marrons.
   - **Lara**: blazer vermelho-cereja (222,44,76) com blusa creme, calça preta (40,32,46), sapatos/salto vermelhos, cabelo cacheado volumoso castanho-escuro (48,28,22), pele morena (150,96,66), brinco dourado.
